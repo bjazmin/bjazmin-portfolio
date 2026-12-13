@@ -38,4 +38,13 @@ describe("stack filter", () => {
     await userEvent.click(screen.getByRole("button", { name: "Everything" }));
     expect(titles()).toHaveLength(3);
   });
+
+  it("shows a project's headline figure, or a fallback line when it has none", () => {
+    const withFigure: Work = { ...make("Invoice Engine", ["Kotlin"]), figure: "A$27M", figureNote: "invoiced in 2025" };
+    render(<WorkList work={[withFigure, make("Plumbing", ["Kotlin"])]} filters={filters} />);
+    const [first, second] = within(screen.getByRole("list")).getAllByRole("listitem");
+    expect(within(first).getByText("A$27M")).toBeInTheDocument();
+    expect(within(first).getByText("invoiced in 2025")).toBeInTheDocument();
+    expect(within(second).getByText("Quiet, essential plumbing")).toBeInTheDocument();
+  });
 });

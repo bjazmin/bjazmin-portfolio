@@ -13,6 +13,10 @@ describe("content.ts", () => {
     }
   });
 
+  it("no stack filter is listed twice", () => {
+    expect(new Set(workFilters).size).toBe(workFilters.length);
+  });
+
   it("project titles are unique", () => {
     const titles = work.map((w) => w.title);
     expect(new Set(titles).size).toBe(titles.length);

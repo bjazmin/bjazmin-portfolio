@@ -202,7 +202,7 @@ export const settlements = {
 
 // Stack filters above "What I've built". Each must match a tag on at least one work item (see tests/unit/content.test.ts).
 // `satisfies` checks each entry is a real Stack but keeps the exact tuple type; `as` would only silence the compiler.
-export const workFilters = ["Kotlin", "Camunda", "GraphQL", "PostgreSQL", "TypeScript"] as const satisfies readonly Stack[];
+export const workFilters = ["Kotlin", "Camunda", "GraphQL", "PostgreSQL"] as const satisfies readonly Stack[];
 
 // A frame on the contact sheet. No src means an empty, "unexposed" frame.
 export type Photo = { src?: string; caption: string; place?: string; year?: string; pick?: boolean; landscape?: boolean };

@@ -9,6 +9,15 @@ export async function openMenuOnPhone(page: Page, isMobile: boolean) {
 // Automated WCAG 2.2 AA check. It catches about a third of accessibility issues (contrast, names, roles);
 // the keyboard and focus tests cover the behaviour it can't see.
 export async function expectNoAxeViolations(page: Page) {
+  // Let entrance fades finish first: mid-fade text is partly transparent, which axe reads as low contrast.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 }
