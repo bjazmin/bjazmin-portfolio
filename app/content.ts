@@ -197,7 +197,7 @@ export const settlements = {
 };
 
 // Stack filters above "What I've built". Each must match a tag on at least one work item (see tests/unit/content.test.ts).
-export const workFilters = ["Kotlin", "Camunda", "GraphQL", "PostgreSQL", "TypeScript"];
+export const workFilters = ["Kotlin", "Camunda", "GraphQL", "PostgreSQL"];
 
 // The Beyond work page. Files live in public/photos/. "pick" circles a frame, the way favourites are
 // marked on a contact sheet. Frames are 3:4 portrait unless "landscape" is set, which spans two columns at the same height.

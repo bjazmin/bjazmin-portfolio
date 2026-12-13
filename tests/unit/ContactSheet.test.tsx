@@ -65,4 +65,11 @@ describe("photo viewer", () => {
     await userEvent.click(screen.getByRole("button", { name: "Open frame 1: Coming soon" }));
     expect(within(viewer()).getByText(/No photo here yet/)).toBeInTheDocument();
   });
+
+  it("lazy-loads photos in the grid but loads the one in the viewer straight away", async () => {
+    render(<ContactSheet photos={[photo("Ginkgo", { src: "/photos/tokyo-ginkgo.jpg" })]} />);
+    expect(screen.getByRole("img", { name: "Ginkgo" })).toHaveAttribute("loading", "lazy");
+    await userEvent.click(screen.getByRole("button", { name: "Open frame 1: Ginkgo" }));
+    expect(within(viewer()).getByRole("img", { name: "Ginkgo" })).toHaveAttribute("loading", "eager");
+  });
 });
