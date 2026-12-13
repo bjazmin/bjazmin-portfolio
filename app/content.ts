@@ -61,6 +61,10 @@ export const launch = {
   ],
 };
 
+// Every tag a project can carry. A typo in a tag or a filter is now a compile error, not a runtime surprise.
+export const STACKS = ["Kotlin", "Spring Boot", "Camunda", "GraphQL", "PostgreSQL", "Kafka", "TypeScript", "Next.js", "Observability"] as const;
+export type Stack = (typeof STACKS)[number];
+
 export type Work = {
   years: string;
   title: string;
@@ -68,7 +72,7 @@ export type Work = {
   figure?: string;
   figureNote?: string;
   stack: string;
-  tags: string[];
+  tags: Stack[];
 };
 
 export const work: Work[] = [
@@ -206,12 +210,16 @@ export const settlements = {
 };
 
 // Stack filters above "What I've built". Each must match a tag on at least one work item (see tests/unit/content.test.ts).
-export const workFilters = ["Kotlin", "Camunda", "GraphQL", "PostgreSQL", "TypeScript"];
+// `satisfies` checks each entry is a real Stack but keeps the exact tuple type; `as` would only silence the compiler.
+export const workFilters = ["Kotlin", "Camunda", "GraphQL", "PostgreSQL", "TypeScript"] as const satisfies readonly Stack[];
+
+// A frame on the contact sheet. No src means an empty, "unexposed" frame.
+export type Photo = { src?: string; caption: string; place?: string; year?: string; pick?: boolean; landscape?: boolean };
 
 // The Beyond work page. Files live in public/photos/. "pick" circles a frame, the way favourites are
 // marked on a contact sheet. Frames are 3:4 portrait unless "landscape" is set, which spans two columns at the same height.
 // Crop photos to 3:4 (for example 1200 x 1600) so the frame and the full view match.
-export const beyond = {
+export const beyond: { title: string; intro: string; picksNote: string; photos: Photo[] } = {
   title: "Beyond work",
   intro:
     "Away from invoices and workflows, I'm usually out with a camera. These are a few frames I keep coming back to.",
@@ -223,7 +231,5 @@ export const beyond = {
     { src: "/photos/tokyo-ginkgo.jpg", caption: "A slow afternoon under the ginkgo trees", place: "Tokyo", year: "2026", pick: false },
     { src: "/photos/shanghai.jpg", caption: "Old stone facades, with the Pearl Tower down the street", place: "Shanghai", year: "2025", pick: true },
     { src: "/photos/taiwan-flowers.jpg", caption: "A field of pink in the late afternoon", place: "Taiwan", year: "2019", pick: false },
-  ] as Photo[],
+  ],
 };
-
-export type Photo = { src: string; caption: string; place: string; year: string; pick: boolean; landscape?: boolean };

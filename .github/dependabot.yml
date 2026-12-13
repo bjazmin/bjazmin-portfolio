@@ -1,0 +1,13 @@
+# Weekly pull requests for outdated npm packages and GitHub Actions. CI runs on each one,
+# so a bad upgrade shows up as a red check instead of a surprise in production.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }

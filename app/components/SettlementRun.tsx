@@ -50,12 +50,11 @@ export default function SettlementRun({ states }: { states: string[] }) {
         })}
       </ul>
       <div className="border-t border-hair pt-4 flex items-center justify-between gap-4">
-        <p className="text-[14px] text-muted" aria-live="polite" data-settle-msg>
+        <p className="text-[14px] text-muted" aria-live="polite">
           {allDone ? `All ${states.length} jurisdictions checked and confirmed` : "Processing this month's network bills"}
         </p>
         <button
           type="button"
-          data-settle-btn
           onClick={() => setRunId((n) => n + 1)}
           disabled={!allDone}
           className="shrink-0 rounded-full border border-hair px-4 py-2 text-[14px] leading-none text-mist hover:border-lilac hover:text-lilac disabled:opacity-40 disabled:hover:border-hair disabled:hover:text-mist transition-colors"

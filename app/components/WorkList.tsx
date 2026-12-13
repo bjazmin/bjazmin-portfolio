@@ -1,19 +1,18 @@
 "use client";
 import { useState } from "react";
-import type { Work } from "../content";
+import type { Stack, Work } from "../content";
 
-export default function WorkList({ work, filters }: { work: Work[]; filters: string[] }) {
-  const [tag, setTag] = useState<string | null>(null);
+export default function WorkList({ work, filters }: { work: Work[]; filters: readonly Stack[] }) {
+  const [tag, setTag] = useState<Stack | null>(null);
   const shown = tag ? work.filter((w) => w.tags.includes(tag)) : work;
 
-  const chip = (label: string, value: string | null) => {
+  const chip = (label: string, value: Stack | null) => {
     const on = tag === value;
     return (
       <button
         key={label}
         type="button"
         aria-pressed={on}
-        data-chip={value ?? ""}
         onClick={() => setTag(value)}
         className={`rounded-full border px-4 py-2 text-[15px] leading-none transition-colors ${
           on ? "bg-lilac border-lilac text-night" : "border-hair text-mist/80 hover:border-lilac hover:text-lilac"
@@ -29,7 +28,7 @@ export default function WorkList({ work, filters }: { work: Work[]; filters: str
       <div className="flex flex-wrap items-center gap-2.5 mb-8">
         <span className="note text-[19px] text-muted mr-2">Filter by stack</span>
         {chip("Everything", null)}
-        {filters.map((f) => chip(f, f))}
+        {filters.map((stack) => chip(stack, stack))}
         <span className="text-[14px] text-muted ml-auto" aria-live="polite" data-count>
           {tag ? `${shown.length} of ${work.length} projects use ${tag}` : `${work.length} projects`}
         </span>

@@ -17,7 +17,8 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    command: "npm run build && npx serve out -l 4173 --no-clipboard",
+    // serve.json repeats the security headers from vercel.json, so the tests run under the production CSP
+    command: "npm run build && npx serve out -l 4173 --no-clipboard --config ../serve.json",
     url: "http://localhost:4173",
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

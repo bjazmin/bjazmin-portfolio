@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { profile, contact, work, settlements } from "../app/content";
+import { collectBrowserErrors, expectNoAxeViolations, openMenuOnPhone } from "./helpers";
 
 async function fillContactForm(page: Page, name: string, email: string, message: string) {
   await page.getByLabel("Your name").fill(name);
@@ -23,24 +24,53 @@ test.describe("home page", () => {
     await expect(page.getByText(profile.status).first()).toBeVisible();
   });
 
-  test("has no browser errors", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+  test("has no browser errors or security policy violations", async ({ page }) => {
+    const errors = collectBrowserErrors(page);
     await page.reload();
-    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("button", { name: "Run it again" })).toBeEnabled(); // the page is hydrated and settled
     expect(errors).toEqual([]);
+  });
+
+  test("passes an automated accessibility check", async ({ page }) => {
+    await expectNoAxeViolations(page);
+  });
+
+  test("the first Tab stop is a skip link to the main content", async ({ page }) => {
+    await page.keyboard.press("Tab");
+    const skip = page.getByRole("link", { name: "Skip to content" });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await skip.press("Enter");
+    await expect(page).toHaveURL(/#main$/);
+  });
+
+  test("has a description, canonical link and social preview card", async ({ page, request }) => {
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /billing, invoicing and settlement/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/$/);
+    const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+    expect(image).toMatch(/\/og\.png$/);
+    const res = await request.get(new URL(image!).pathname);
+    expect(res.headers()["content-type"]).toBe("image/png");
+  });
+
+  test("is served with the security headers", async ({ request }) => {
+    const res = await request.get("/");
+    expect(res.headers()["content-security-policy"]).toContain("default-src 'self'");
+    expect(res.headers()["x-content-type-options"]).toBe("nosniff");
   });
 
   test("does not scroll sideways", async ({ page }) => {
     await noSideScroll(page);
   });
 
-  test("menu links lead to sections that exist", async ({ page, isMobile }) => {
-    test.skip(isMobile, "section links are hidden on phones");
+  test("menu links lead to sections that exist, on desktop and phone", async ({ page, isMobile }) => {
+    await openMenuOnPhone(page, isMobile);
     for (const id of ["launch", "work", "record", "contact"]) {
-      await expect(page.locator(`header a[href="#${id}"]`)).toBeVisible();
+      await expect(page.locator(`header a[href="#${id}"]:visible`)).toBeVisible();
       await expect(page.locator(`#${id}`)).toHaveCount(1);
     }
+    await page.locator(`header a[href="#record"]:visible`).click();
+    await expect(page.locator("#record")).toBeInViewport();
   });
 
   test("resume download works", async ({ page, request }) => {
@@ -61,15 +91,19 @@ test.describe("home page", () => {
   });
 
   test("the grid bills panel finishes with every state confirmed, and can run again", async ({ page }) => {
-    const panel = page.locator("[data-settle]");
-    const status = panel.locator("[data-status]");
+    // A fake clock drives the animation's timers, so the test fast-forwards instead of waiting in real time
+    await page.clock.install();
+    await page.reload();
+    const status = page.locator("[data-settle] [data-status]");
     await expect(status).toHaveCount(settlements.states.length);
-    await expect(status.filter({ hasText: "confirmed" })).toHaveCount(settlements.states.length, { timeout: 8000 });
+    await page.clock.runFor(5_000);
+    await expect(status.filter({ hasText: "confirmed" })).toHaveCount(settlements.states.length);
 
     const again = page.getByRole("button", { name: "Run it again" });
     await again.click();
     await expect(page.getByRole("button", { name: "Running" })).toBeDisabled();
-    await expect(status.filter({ hasText: "confirmed" })).toHaveCount(settlements.states.length, { timeout: 8000 });
+    await page.clock.runFor(5_000);
+    await expect(status.filter({ hasText: "confirmed" })).toHaveCount(settlements.states.length);
     await expect(again).toBeEnabled();
   });
 
@@ -146,11 +180,26 @@ test.describe("home page", () => {
     await expect(link).toHaveAttribute("rel", /noopener/);
   });
 
-  test("Beyond work link opens the photo page", async ({ page }) => {
+  test("Beyond work link opens the photo page", async ({ page, isMobile }) => {
+    await openMenuOnPhone(page, isMobile);
     await page.locator("header").getByRole("link", { name: "Beyond work" }).click();
     await expect(page).toHaveURL(/\/beyond\/$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Beyond work");
   });
+});
+
+test("unknown addresses show the 404 page", async ({ page }) => {
+  const res = await page.goto("/no-such-page/");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page doesn't exist.");
+  await page.getByRole("link", { name: "Back to the home page" }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("robots.txt and the sitemap list the site's pages", async ({ request }) => {
+  expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap:");
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("/beyond/</loc>");
 });
 
 test.describe("home page with reduced motion", () => {

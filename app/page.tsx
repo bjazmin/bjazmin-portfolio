@@ -1,3 +1,4 @@
+import { siteUrl } from "./site";
 import { profile, contact, launch, work, workFilters, record, education, toolkit, quietly, settlements } from "./content";
 import Link from "next/link";
 import SiteHeader from "./components/SiteHeader";
@@ -13,6 +14,17 @@ function Scribble() {
   );
 }
 
+// Structured data, so search engines can show a person card instead of guessing from the page text.
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: profile.role,
+  url: siteUrl.href,
+  sameAs: [profile.linkedin],
+  knowsAbout: ["Kotlin", "Spring Boot", "Camunda", "PostgreSQL", "Billing systems", "Energy markets"],
+};
+
 export default function Home() {
   const words = profile.headline.replace(/\.$/, "").split(" ");
   const lead = words.slice(0, -1).join(" ");
@@ -20,9 +32,10 @@ export default function Home() {
   return (
     <>
 
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
       <SiteHeader page="home" />
 
-      <main id="top">
+      <main id="main">
         {/* HERO ---------------------------------------------------------- */}
         <section className="relative pt-16 lg:min-h-[100svh] overflow-hidden">
           <div aria-hidden className="gridlines absolute inset-0" />
@@ -116,7 +129,7 @@ export default function Home() {
                       ))}
                     </ul>
                     <div className="border-t-2 border-night pt-4 flex items-end justify-end">
-                      <span className="display text-[28px] sm:text-[34px] text-[#6a4ee0]">Market live</span>
+                      <span className="display text-[28px] sm:text-[34px] text-violet">Market live</span>
                     </div>
                   </div>
                   <div className="stamp absolute left-7 bottom-9 md:left-9 rotate-[-9deg] px-3 py-1.5 rounded-sm text-center leading-none">

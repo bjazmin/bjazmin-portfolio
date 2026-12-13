@@ -42,12 +42,27 @@ describe("contact form", () => {
     expect(body.get("message")).toBe("Hello!");
   });
 
-  it("lets people write another message after sending", async () => {
+  it("moves focus to the confirmation, so keyboard and screen reader users know it worked", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
+    render(<ContactForm formspreeId="abcdwxyz" fallbackUrl={LINKEDIN} />);
+    await fillAndSend();
+    expect(await screen.findByText("Message sent.")).toHaveFocus();
+  });
+
+  it("lets people write another message after sending, starting at the name field", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
     render(<ContactForm formspreeId="abcdwxyz" fallbackUrl={LINKEDIN} />);
     await fillAndSend();
     await userEvent.click(await screen.findByRole("button", { name: "Write another message" }));
     expect(screen.getByRole("button", { name: "Send message" })).toBeEnabled();
+    expect(screen.getByLabelText("Your name")).toHaveFocus();
+  });
+
+  it("caps how much text each field accepts", () => {
+    render(<ContactForm formspreeId="abcdwxyz" fallbackUrl={LINKEDIN} />);
+    expect(screen.getByLabelText("Your name")).toHaveAttribute("maxlength", "100");
+    expect(screen.getByLabelText(/Your email/)).toHaveAttribute("maxlength", "254");
+    expect(screen.getByLabelText("Message")).toHaveAttribute("maxlength", "5000");
   });
 
   it("shows an error with a LinkedIn link when Formspree refuses the message", async () => {

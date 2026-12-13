@@ -3,17 +3,22 @@ import Link from "next/link";
 import { beyond, profile } from "../content";
 import SiteHeader from "../components/SiteHeader";
 import ContactSheet from "../components/ContactSheet";
+import { openGraphImage } from "../site";
+
+const description = `Photographs by ${profile.name}, taken away from the keyboard.`;
 
 export const metadata: Metadata = {
-  title: "Beyond work · Jazmin Buenaventura",
-  description: "Photographs by Jazmin Buenaventura, taken away from the keyboard.",
+  title: "Beyond work", // the layout's title template adds the name
+  description,
+  alternates: { canonical: "/beyond/" },
+  openGraph: { type: "website", url: "/beyond/", title: `Beyond work · ${profile.name}`, description, images: [openGraphImage] },
 };
 
 export default function Beyond() {
   return (
     <>
       <SiteHeader page="beyond" />
-      <main id="top" className="pt-16">
+      <main id="main" className="pt-16">
         <section className="relative overflow-hidden">
           <div aria-hidden className="gridlines absolute inset-0" />
           <div className="relative mx-auto max-w-[1320px] px-5 md:px-10 pt-16 md:pt-24 pb-14 md:pb-20 grid lg:grid-cols-12 gap-x-8 gap-y-8 items-end">
