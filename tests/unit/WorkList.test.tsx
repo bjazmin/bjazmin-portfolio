@@ -4,8 +4,8 @@ import userEvent from "@testing-library/user-event";
 import WorkList from "../../app/components/WorkList";
 import type { Work } from "../../app/content";
 
-const make = (title: string, tags: string[]): Work =>
-  ({ title, tags, years: "2024", body: "", stack: tags.join(", ") }) as Work;
+// A complete Work object, not a cast: if Work gains a required field, this stops compiling.
+const make = (title: string, tags: string[]): Work => ({ title, tags, years: "2024", body: "", stack: tags.join(", ") });
 
 const work = [make("Invoice Engine", ["Kotlin", "PostgreSQL"]), make("Settlements", ["Kotlin", "Camunda"]), make("Dashboard", ["TypeScript"])];
 const filters = ["Kotlin", "Camunda", "TypeScript"];
@@ -37,5 +37,14 @@ describe("stack filter", () => {
     expect(titles()).toEqual(["Dashboard"]);
     await userEvent.click(screen.getByRole("button", { name: "Everything" }));
     expect(titles()).toHaveLength(3);
+  });
+
+  it("shows a project's headline figure, or a fallback line when it has none", () => {
+    const withFigure: Work = { ...make("Invoice Engine", ["Kotlin"]), figure: "A$27M", figureNote: "invoiced in 2025" };
+    render(<WorkList work={[withFigure, make("Plumbing", ["Kotlin"])]} filters={filters} />);
+    const [first, second] = within(screen.getByRole("list")).getAllByRole("listitem");
+    expect(within(first).getByText("A$27M")).toBeInTheDocument();
+    expect(within(first).getByText("invoiced in 2025")).toBeInTheDocument();
+    expect(within(second).getByText("Quiet, essential plumbing")).toBeInTheDocument();
   });
 });
