@@ -40,6 +40,19 @@ describe("contact form", () => {
     expect(body.get("name")).toBe("Sam");
     expect(body.get("email")).toBe("sam@example.com");
     expect(body.get("message")).toBe("Hello!");
+    // Without this header Formspree answers with an HTML redirect instead of a status we can check.
+    expect(new Headers((init as RequestInit).headers).get("Accept")).toBe("application/json");
+  });
+
+  it("sends the honeypot field empty, and keeps it out of reach of keyboards and screen readers", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
+    const { container } = render(<ContactForm formspreeId="abcdwxyz" fallbackUrl={LINKEDIN} />);
+    const trap = container.querySelector<HTMLInputElement>('input[name="_gotcha"]')!;
+    expect(trap).toHaveAttribute("tabindex", "-1");
+    expect(trap).toHaveAttribute("aria-hidden", "true");
+    await fillAndSend();
+    await screen.findByText("Message sent.");
+    expect(((fetch.mock.calls[0][1] as RequestInit).body as FormData).get("_gotcha")).toBe("");
   });
 
   it("lets people write another message after sending", async () => {
@@ -57,6 +70,7 @@ describe("contact form", () => {
     expect(await screen.findByText(/didn't send/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open LinkedIn" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send message" })).toBeEnabled();
+    expect(screen.getByLabelText("Message")).toHaveValue("Hello!");
   });
 
   it("shows an error when the visitor is offline", async () => {

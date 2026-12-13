@@ -105,17 +105,8 @@ export const work: Work[] = [
     body: "Drove on-call reduction through feature work that removed recurring developer interventions for good.",
     figure: "1 month+",
     figureNote: "of engineering time freed each year",
-    stack: "Root-cause analysis · Observability",
-    tags: ["Observability"],
-  },
-  {
-    years: "2025",
-    title: "Self-service invoice re-rendering",
-    body: "Part of the internal FIP UI: operations can re-render invoice PDFs themselves instead of filing a ticket with engineering.",
-    figure: "95%",
-    figureNote: "less engineering operational effort",
-    stack: "TypeScript · Next.js · REST",
-    tags: ["TypeScript","Next.js"],
+    stack: "Camunda · Root-cause analysis · Observability",
+    tags: ["Observability", "Camunda"],
   },
   {
     years: "2026",
@@ -129,11 +120,11 @@ export const work: Work[] = [
   {
     years: "2024",
     title: "Renewable energy certificates, redeemed",
-    body: "Cleared a 2021 backlog of RECs and integrated the Evident API into our workflow engine, laying the ground for fully automated quarterly redemptions.",
+    body: "Automated and Cleared a 2021 backlog of RECs, laying the ground for fully automated quarterly redemptions.",
     figure: "1,507",
     figureNote: "backlogged certificates cleared",
-    stack: "Camunda · REST APIs",
-    tags: ["Camunda"],
+    stack: "Camunda · REST APIs · GraphQL · PostgreSQL · Kotlin",
+    tags: ["Camunda","GraphQL","Kotlin","PostgreSQL"],
   },
   {
     years: "2024",
@@ -206,7 +197,7 @@ export const settlements = {
 };
 
 // Stack filters above "What I've built". Each must match a tag on at least one work item (see tests/unit/content.test.ts).
-export const workFilters = ["Kotlin", "Camunda", "GraphQL", "PostgreSQL", "TypeScript"];
+export const workFilters = ["Kotlin", "Camunda", "GraphQL", "PostgreSQL"];
 
 // The Beyond work page. Files live in public/photos/. "pick" circles a frame, the way favourites are
 // marked on a contact sheet. Frames are 3:4 portrait unless "landscape" is set, which spans two columns at the same height.

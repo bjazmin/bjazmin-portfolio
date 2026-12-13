@@ -38,4 +38,19 @@ describe("grid bills panel", () => {
     act(() => vi.advanceTimersByTime(0));
     expect(screen.getAllByText("waiting")).toHaveLength(3);
   });
+
+  it("cancels every pending timer when it leaves the page mid-run", () => {
+    mockReducedMotion(false);
+    const { unmount } = render(<SettlementRun states={STATES} />);
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("does not animate at all for people who ask for reduced motion", () => {
+    mockReducedMotion(true);
+    render(<SettlementRun states={STATES} />);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(screen.getByRole("button", { name: "Run it again" })).toBeEnabled();
+  });
 });
