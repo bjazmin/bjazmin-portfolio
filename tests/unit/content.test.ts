@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import * as content from "../../app/content";
 import { profile, contact, work, workFilters, beyond } from "../../app/content";
+import { thumbnailOf } from "../../app/components/ContactSheet";
 
 // Checks on the words in content.ts, so an edit can't quietly break the site.
 describe("content.ts", () => {
@@ -34,10 +35,12 @@ describe("content.ts", () => {
     expect(existsSync(join("public", profile.resume))).toBe(true);
   });
 
-  it("every photo with a file name points to a real file in public/photos", () => {
-    for (const p of beyond.photos.filter((p) => p.src)) {
-      expect(p.src, `${p.caption}: put photos in /photos/`).toMatch(/^\/photos\//);
-      expect(existsSync(join("public", p.src)), `missing file for "${p.caption}": public${p.src}`).toBe(true);
+  it("every photo with a file name points to a real file in public/photos, with a thumbnail", () => {
+    for (const { src, caption } of beyond.photos) {
+      if (!src) continue;
+      expect(src, `${caption}: put photos in /photos/`).toMatch(/^\/photos\//);
+      expect(existsSync(join("public", src)), `missing file for "${caption}": public${src}`).toBe(true);
+      expect(existsSync(join("public", thumbnailOf(src))), `no thumbnail for "${caption}": run npm run photos`).toBe(true);
     }
   });
 

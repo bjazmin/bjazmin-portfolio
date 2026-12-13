@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import ContactSheet from "../../app/components/ContactSheet";
 import type { Photo } from "../../app/content";
 
-const photo = (caption: string, extra: Partial<Photo> = {}): Photo => ({ src: "", caption, place: "", year: "", pick: false, ...extra });
+const photo = (caption: string, extra: Partial<Photo> = {}): Photo => ({ caption, ...extra });
 const photos = [photo("Ginkgo", { place: "Tokyo", year: "2023" }), photo("Fuji"), photo("Flowers")];
 
 const viewer = () => document.querySelector<HTMLDialogElement>('dialog[aria-label="Photo viewer"]')!;
@@ -48,15 +48,32 @@ describe("photo viewer", () => {
     expect(within(viewer()).queryByText(/Frame \d of 3/)).not.toBeInTheDocument();
   });
 
-  it("puts photos in film strips of six and circles the picks", () => {
+  it("puts photos in film strips of six and marks the picks for everyone, not just sighted visitors", () => {
     const many = Array.from({ length: 8 }, (_, i) => photo(`Photo ${i + 1}`, { pick: i === 6 }));
-    const { container } = render(<ContactSheet photos={many} />);
-    const strips = container.querySelectorAll(".film");
-    expect(strips).toHaveLength(2);
-    expect(strips[0].querySelectorAll("li")).toHaveLength(6);
-    expect(strips[1].querySelectorAll("li")).toHaveLength(2);
-    expect(container.querySelectorAll("svg.pick")).toHaveLength(1);
-    expect(strips[1].querySelector("svg.pick")).not.toBeNull();
+    render(<ContactSheet photos={many} />);
+    const strip1 = screen.getByRole("list", { name: "Film strip 1" });
+    const strip2 = screen.getByRole("list", { name: "Film strip 2" });
+    expect(within(strip1).getAllByRole("listitem")).toHaveLength(6);
+    expect(within(strip2).getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: /a favourite/ })).toHaveLength(1);
+    expect(within(strip2).getByRole("button", { name: "Open frame 7: Photo 7 (a favourite)" })).toBeInTheDocument();
+  });
+
+  it("moves focus into the viewer when it opens, and back to the last frame shown when it closes", async () => {
+    render(<ContactSheet photos={photos} />);
+    await userEvent.click(screen.getByRole("button", { name: "Open frame 1: Ginkgo" }));
+    expect(within(viewer()).getByRole("button", { name: "Close" })).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    act(() => viewer().close());
+    expect(screen.getByRole("button", { name: "Open frame 2: Fuji" })).toHaveFocus();
+  });
+
+  it("thumbnails load the small WebP first and the full photo only on large screens", () => {
+    render(<ContactSheet photos={[photo("Ginkgo", { src: "/photos/tokyo-ginkgo.jpg" })]} />);
+    const img = screen.getByRole("button", { name: "Open frame 1: Ginkgo" }).querySelector("img")!;
+    expect(img).toHaveAttribute("src", "/photos/thumbs/tokyo-ginkgo.webp");
+    expect(img).toHaveAttribute("srcset", "/photos/thumbs/tokyo-ginkgo.webp 480w, /photos/tokyo-ginkgo.jpg 1200w");
+    expect(img).toHaveAttribute("loading", "lazy");
   });
 
   it("shows an empty frame when a photo has no file yet", async () => {

@@ -14,13 +14,26 @@ Once the ID is set, the browser tests switch from checking the "not connected" m
 
 ## Photos on the Beyond work page
 
-1. Put photo files in `public/photos/` (JPG or WebP, about 1600 to 2000px on the long side).
-2. In `app/content.ts`, find the `beyond` section.
-3. For each frame, set `src` to the file name (for example `"/photos/harbour.jpg"`), a caption, and optionally the place and year.
-4. Set `pick: true` on your favourites. They get circled on the contact sheet.
+1. Put photo files in `public/photos/` (JPG, cropped to 3:4, for example 1200 x 1600).
+2. Run `npm run photos` to build the small thumbnails in `public/photos/thumbs/`, and commit them with the photos. A unit test fails if one is missing.
+3. In `app/content.ts`, find the `beyond` section.
+4. For each frame, set `src` to the file name (for example `"/photos/harbour.jpg"`), a caption, and optionally the place and year.
+5. Set `pick: true` on your favourites. They get circled on the contact sheet.
 
 Frames are portrait by default. For a landscape photo, add `landscape: true` and it spans two frames. Strips hold six frames each.
 
 ## Replace the resume
 
 Put the new PDF in `public/` named exactly `Jazmin-Buenaventura-Resume.pdf`. Leave your phone number and personal email off it, since anyone can download it.
+
+## Site address
+
+Canonical links, the sitemap and the social preview card need the site's public address. On Vercel it is picked up automatically. Once you add a custom domain, set `NEXT_PUBLIC_SITE_URL` (for example `https://jazmin.dev`) under Project Settings > Environment Variables and redeploy.
+
+## Analytics
+
+Turn on **Analytics** and **Speed Insights** in the Vercel project. The site already includes both scripts. They collect no cookies and show visits and real-user page speed.
+
+## Adding a third-party service
+
+The Content Security Policy in `vercel.json` blocks anything not on its list. To add a service (an embed, a font host, another form provider), add its address to the right directive in `vercel.json`, copy the same change into `serve.json`, and run the browser tests.

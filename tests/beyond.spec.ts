@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { beyond } from "../app/content";
+import { collectBrowserErrors, expectNoAxeViolations, openMenuOnPhone } from "./helpers";
 
 test.describe("Beyond work page", () => {
   test.beforeEach(async ({ page }) => {
@@ -14,12 +15,42 @@ test.describe("Beyond work page", () => {
     await expect(page.getByText(`${beyond.photos.length} frames.`)).toBeVisible();
   });
 
-  test("marks the menu link as the current page", async ({ page }) => {
+  test("marks the menu link as the current page", async ({ page, isMobile }) => {
+    await openMenuOnPhone(page, isMobile);
     await expect(page.locator("header").getByRole("link", { name: "Beyond work" })).toHaveAttribute("aria-current", "page");
   });
 
-  test("circles exactly the favourite frames", async ({ page }) => {
-    await expect(page.locator("svg.pick")).toHaveCount(beyond.photos.filter((p) => p.pick).length);
+  test("marks exactly the favourite frames, in their accessible names too", async ({ page }) => {
+    await expect(page.getByRole("button", { name: /\(a favourite\)$/ })).toHaveCount(beyond.photos.filter((p) => p.pick).length);
+  });
+
+  test("has no browser errors and passes an automated accessibility check, with the viewer closed and open", async ({ page }) => {
+    const errors = collectBrowserErrors(page);
+    await page.reload();
+    await expectNoAxeViolations(page);
+    await page.locator("[data-frame]").first().click();
+    await expect(page.getByRole("dialog", { name: "Photo viewer" })).toBeVisible();
+    await expectNoAxeViolations(page);
+    expect(errors).toEqual([]);
+  });
+
+  test("thumbnails are small WebP files, not the full photos", async ({ page }) => {
+    const first = page.locator("[data-frame] img").first();
+    await expect(first).toHaveAttribute("src", /\/photos\/thumbs\/.+\.webp$/);
+    // On a desktop the frame is about 200px wide, so the browser should pick the 480w thumbnail
+    const chosen = await first.evaluate((img: HTMLImageElement) => img.currentSrc);
+    expect(chosen).toMatch(/\.webp$/);
+  });
+
+  test("keyboard users land on Close when the viewer opens, and back on their frame when it closes", async ({ page }) => {
+    const viewer = page.getByRole("dialog", { name: "Photo viewer" });
+    await page.locator("[data-frame]").nth(1).focus();
+    await page.keyboard.press("Enter");
+    await expect(viewer.getByRole("button", { name: "Close" })).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Escape");
+    await expect(viewer).toBeHidden();
+    await expect(page.locator("[data-frame]").nth(2)).toBeFocused();
   });
 
   test("frames are portrait unless marked landscape", async ({ page }) => {

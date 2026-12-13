@@ -2,13 +2,13 @@ import { describe, it, expect } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import WorkList from "../../app/components/WorkList";
-import type { Work } from "../../app/content";
+import type { Stack, Work } from "../../app/content";
 
-const make = (title: string, tags: string[]): Work =>
-  ({ title, tags, years: "2024", body: "", stack: tags.join(", ") }) as Work;
+// A complete Work, so a new required field fails to compile here instead of being cast away
+const make = (title: string, tags: Stack[]): Work => ({ title, tags, years: "2024", body: "", stack: tags.join(", ") });
 
 const work = [make("Invoice Engine", ["Kotlin", "PostgreSQL"]), make("Settlements", ["Kotlin", "Camunda"]), make("Dashboard", ["TypeScript"])];
-const filters = ["Kotlin", "Camunda", "TypeScript"];
+const filters: Stack[] = ["Kotlin", "Camunda", "TypeScript"];
 
 const titles = () => within(screen.getByRole("list")).getAllByRole("heading").map((h) => h.textContent);
 
