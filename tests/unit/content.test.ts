@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import * as content from "../../app/content";
-import { profile, contact, work, workFilters, beyond } from "../../app/content";
+import { profile, contact, launch, work, workFilters, workNote, beyond } from "../../app/content";
 
 // Checks on the words in content.ts, so an edit can't quietly break the site.
 describe("content.ts", () => {
@@ -39,6 +39,17 @@ describe("content.ts", () => {
       expect(p.src, `${p.caption}: put photos in /photos/`).toMatch(/^\/photos\//);
       expect(existsSync(join("public", p.src)), `missing file for "${p.caption}": public${p.src}`).toBe(true);
     }
+  });
+
+  it("the case study's company, product, stack and receipt labels are filled in", () => {
+    for (const key of ["org", "product", "stack", "issuer", "route", "outcome"] as const) {
+      expect(launch[key].trim(), `launch.${key} is empty`).not.toBe("");
+    }
+  });
+
+  it("the contact intro and the work aside are filled in", () => {
+    expect(contact.intro.trim(), "contact.intro is empty").not.toBe("");
+    expect(workNote.trim(), "workNote is empty").not.toBe("");
   });
 
   it("every photo has a caption", () => {

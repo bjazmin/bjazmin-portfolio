@@ -19,10 +19,18 @@ export const profile = {
 // Value is the last segment of the form's URL, e.g. "abcdwxyz" for https://formspree.io/f/abcdwxyz.
 export const contact = {
   formspreeId: "",
+  intro: "I'm open to new roles. Hiring, collaborating, or just curious?",
 };
 
 export const launch = {
   year: "2025",
+  org: "Flo Energy",
+  product: "Finance and Invoicing Platform",
+  stack: "Kotlin, Spring Boot, Camunda, PostgreSQL",
+  // The receipt card beside the case study
+  issuer: "Invoice Engine · Australia",
+  route: "Singapore → Australia",
+  outcome: "Market live",
   title: "Unlocking the Australian market",
   lede:
     "Australia's energy market is one of the most regulated places to send an invoice. Usage has to be shown by calendar month, actual and estimated readings have to be labelled, and every charge has to trace back to its source. I led the end-to-end solutioning and delivery of AU invoicing on our Invoice Engine, so the launch could run on software instead of spreadsheets.",
@@ -197,7 +205,10 @@ export const settlements = {
 };
 
 // Stack filters above "What I've built". Each must match a tag on at least one work item (see tests/unit/content.test.ts).
-export const workFilters = ["Kotlin", "Camunda", "GraphQL", "PostgreSQL", "TypeScript"];
+export const workFilters = ["Kotlin", "Camunda", "GraphQL", "PostgreSQL"];
+
+// The aside next to the "What I've built" heading
+export const workNote = "The numbers are real. The late nights are not pictured.";
 
 // The Beyond work page. Files live in public/photos/. "pick" circles a frame, the way favourites are
 // marked on a contact sheet. Frames are 3:4 portrait unless "landscape" is set, which spans two columns at the same height.

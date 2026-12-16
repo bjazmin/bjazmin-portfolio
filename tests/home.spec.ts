@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { profile, contact, work, settlements } from "../app/content";
+import { profile, contact, launch, work, workNote, settlements } from "../app/content";
 
 async function fillContactForm(page: Page, name: string, email: string, message: string) {
   await page.getByLabel("Your name").fill(name);
@@ -21,6 +21,16 @@ test.describe("home page", () => {
     await expect(page).toHaveTitle(/Jazmin Buenaventura/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(profile.headline.replace(/\.$/, ""));
     await expect(page.getByText(profile.status).first()).toBeVisible();
+  });
+
+  test("shows the case study, work aside and contact intro from content.ts", async ({ page }) => {
+    const study = page.locator("#launch");
+    await expect(study.getByText(`${launch.org} · ${launch.product} · ${launch.stack}`)).toBeVisible();
+    for (const label of [launch.issuer, launch.outcome, launch.route]) {
+      await expect(study.getByText(label, { exact: true })).toBeVisible();
+    }
+    await expect(page.locator("#work").getByText(workNote)).toBeVisible();
+    await expect(page.locator("#contact").getByText(contact.intro)).toBeVisible();
   });
 
   test("has no browser errors", async ({ page }) => {

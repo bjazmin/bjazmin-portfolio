@@ -1,4 +1,4 @@
-import { profile, contact, launch, work, workFilters, record, education, toolkit, quietly, settlements } from "./content";
+import { profile, contact, launch, work, workFilters, workNote, record, education, toolkit, quietly, settlements } from "./content";
 import Link from "next/link";
 import SiteHeader from "./components/SiteHeader";
 import SettlementRun from "./components/SettlementRun";
@@ -88,7 +88,9 @@ export default function Home() {
                 <p className="note text-[24px] text-lilac mb-4">Case study, {launch.year}</p>
                 <h2 className="display text-[clamp(44px,6vw,88px)] max-w-[13ch]">{launch.title}</h2>
                 <p className="mt-8 text-[19px] md:text-[20px] leading-relaxed max-w-[60ch] text-mist/90">{launch.lede}</p>
-                <p className="mt-6 text-[15px] text-muted">Flo Energy · Finance and Invoicing Platform · Kotlin, Spring Boot, Camunda, PostgreSQL</p>
+                <p className="mt-6 text-[15px] text-muted">
+                  {launch.org} · {launch.product} · {launch.stack}
+                </p>
               </div>
 
               {/* The receipt from the launch */}
@@ -98,7 +100,7 @@ export default function Home() {
                     <div className="flex items-start justify-between gap-4 border-b-2 border-night pb-4">
                       <div>
                         <p className="display text-[30px]">Tax invoice</p>
-                        <p className="text-[14px] opacity-70 mt-1">Invoice Engine · Australia</p>
+                        <p className="text-[14px] opacity-70 mt-1">{launch.issuer}</p>
                       </div>
                       <p className="text-right text-[14px] leading-tight">
                         Period
@@ -116,12 +118,12 @@ export default function Home() {
                       ))}
                     </ul>
                     <div className="border-t-2 border-night pt-4 flex items-end justify-end">
-                      <span className="display text-[28px] sm:text-[34px] text-[#6a4ee0]">Market live</span>
+                      <span className="display text-[28px] sm:text-[34px] text-[#6a4ee0]">{launch.outcome}</span>
                     </div>
                   </div>
                   <div className="stamp absolute left-7 bottom-9 md:left-9 rotate-[-9deg] px-3 py-1.5 rounded-sm text-center leading-none">
                     <span className="block font-bold text-[20px] tracking-wider">SHIPPED</span>
-                    <span className="block text-[10px] mt-1">Singapore → Australia</span>
+                    <span className="block text-[10px] mt-1">{launch.route}</span>
                   </div>
                 </div>
               </div>
@@ -153,7 +155,7 @@ export default function Home() {
           <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
             <h2 className="display text-[clamp(52px,8vw,120px)]">What I&apos;ve built</h2>
             <p className="note text-[22px] text-muted max-w-[24ch] md:text-right md:mb-4">
-              The numbers are real. The late nights are not pictured.
+              {workNote}
             </p>
           </div>
           <WorkList work={work} filters={workFilters} />
@@ -223,7 +225,7 @@ export default function Home() {
         <section id="contact" className="relative overflow-hidden">
           <div aria-hidden className="gridlines absolute inset-0" />
           <div className="relative mx-auto max-w-[1320px] px-5 md:px-10 pt-28 md:pt-40 pb-10">
-            <p className="note text-[24px] md:text-[28px] text-lilac mb-6">I&apos;m open to new roles. Hiring, collaborating, or just curious?</p>
+            <p className="note text-[24px] md:text-[28px] text-lilac mb-6">{contact.intro}</p>
             <h2 className="display text-[clamp(72px,15vw,220px)] -ml-1">
               Say hello<span className="text-lilac">.</span>
             </h2>
